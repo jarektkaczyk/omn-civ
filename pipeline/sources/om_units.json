@@ -1,0 +1,426 @@
+{
+ "governorates": [
+  [
+   "01",
+   "MA",
+   "Muscat",
+   "مسقط",
+   "محافظة مسقط"
+  ],
+  [
+   "02",
+   "ZU",
+   "Dhofar",
+   "ظفار",
+   "محافظة ظفار"
+  ],
+  [
+   "03",
+   "MU",
+   "Musandam",
+   "مسندم",
+   "محافظة مسندم"
+  ],
+  [
+   "04",
+   "BU",
+   "Al Buraymi",
+   "البريمي",
+   "محافظة البريمي"
+  ],
+  [
+   "05",
+   "DA",
+   "Ad Dakhiliyah",
+   "الداخلية",
+   "محافظة الداخلية"
+  ],
+  [
+   "06",
+   "BS",
+   "Al Batinah North",
+   "شمال الباطنة",
+   "محافظة شمال الباطنة"
+  ],
+  [
+   "07",
+   "BJ",
+   "Al Batinah South",
+   "جنوب الباطنة",
+   "محافظة جنوب الباطنة"
+  ],
+  [
+   "08",
+   "SJ",
+   "Ash Sharqiyah South",
+   "جنوب الشرقية",
+   "محافظة جنوب الشرقية"
+  ],
+  [
+   "09",
+   "SS",
+   "Ash Sharqiyah North",
+   "شمال الشرقية",
+   "محافظة شمال الشرقية"
+  ],
+  [
+   "10",
+   "ZA",
+   "Adh Dhahirah",
+   "الظاهرة",
+   "محافظة الظاهرة"
+  ],
+  [
+   "11",
+   "WU",
+   "Al Wusta",
+   "الوسطى",
+   "محافظة الوسطى"
+  ]
+ ],
+ "wilayats": {
+  "01": [
+   [
+    "Muscat",
+    "Muscat",
+    "مسقط"
+   ],
+   [
+    "Mutrah",
+    "Muttrah",
+    "مطرح"
+   ],
+   [
+    "Al Amrat",
+    "Al Amerat",
+    "العامرات"
+   ],
+   [
+    "Bawshar",
+    "Bawshar",
+    "بوشر"
+   ],
+   [
+    "As Seeb",
+    "As Seeb",
+    "السيب"
+   ],
+   [
+    "Qurayyat",
+    "Qurayyat",
+    "قريات"
+   ]
+  ],
+  "02": [
+   [
+    "Salalah",
+    "Salalah",
+    "صلالة"
+   ],
+   [
+    "Taqah",
+    "Taqah",
+    "طاقة"
+   ],
+   [
+    "Mirbat",
+    "Mirbat",
+    "مرباط"
+   ],
+   [
+    "Rakhyut",
+    "Rakhyut",
+    "رخيوت"
+   ],
+   [
+    "Thumrayt",
+    "Thumrait",
+    "ثمريت"
+   ],
+   [
+    "Dalkut",
+    "Dhalkut",
+    "ضلكوت"
+   ],
+   [
+    "Al Mazuynah",
+    "Al Mazyunah",
+    "المزيونة"
+   ],
+   [
+    "Muqshin",
+    "Muqshin",
+    "مقشن"
+   ],
+   [
+    "Shalim wa juzor al Hallniyat",
+    "Shalim and the Hallaniyat Islands",
+    "شليم وجزر الحلانيات"
+   ],
+   [
+    "Sadah",
+    "Sadah",
+    "سدح"
+   ]
+  ],
+  "03": [
+   [
+    "Khasab",
+    "Khasab",
+    "خصب"
+   ],
+   [
+    "Daba",
+    "Dibba",
+    "دبا"
+   ],
+   [
+    "Bukha",
+    "Bukha",
+    "بخا"
+   ],
+   [
+    "Madaha",
+    "Madha",
+    "مدحاء"
+   ]
+  ],
+  "04": [
+   [
+    "Al Buraymi",
+    "Al Buraymi",
+    "البريمي"
+   ],
+   [
+    "Mahdah",
+    "Mahdah",
+    "محضة"
+   ],
+   [
+    "As Sunaynah",
+    "As Sunaynah",
+    "السنينة"
+   ]
+  ],
+  "05": [
+   [
+    "Nizwa",
+    "Nizwa",
+    "نزوى"
+   ],
+   [
+    "Bahla",
+    "Bahla",
+    "بهلاء"
+   ],
+   [
+    "Manah",
+    "Manah",
+    "منح"
+   ],
+   [
+    "Al Hamra",
+    "Al Hamra",
+    "الحمراء"
+   ],
+   [
+    "Adam",
+    "Adam",
+    "أدم"
+   ],
+   [
+    "Izki",
+    "Izki",
+    "إزكي"
+   ],
+   [
+    "Samail",
+    "Samail",
+    "سمائل"
+   ],
+   [
+    "BidBid",
+    "Bidbid",
+    "بدبد"
+   ],
+   [
+    "AL Jabal Alakhdar",
+    "Al Jabal Al Akhdar",
+    "الجبل الأخضر"
+   ]
+  ],
+  "06": [
+   [
+    "Sohar",
+    "Sohar",
+    "صحار"
+   ],
+   [
+    "Shinas",
+    "Shinas",
+    "شناص"
+   ],
+   [
+    "Liwa",
+    "Liwa",
+    "لوى"
+   ],
+   [
+    "Saham",
+    "Saham",
+    "صحم"
+   ],
+   [
+    "Al khaburah",
+    "Al Khaburah",
+    "الخابورة"
+   ],
+   [
+    "As Suwayq",
+    "As Suwayq",
+    "السويق"
+   ]
+  ],
+  "07": [
+   [
+    "Al Rustaq",
+    "Ar Rustaq",
+    "الرستاق"
+   ],
+   [
+    "Al Awabi",
+    "Al Awabi",
+    "العوابي"
+   ],
+   [
+    "Nakhal",
+    "Nakhal",
+    "نخل"
+   ],
+   [
+    "Wadi Al maawil",
+    "Wadi Al Maawil",
+    "وادي المعاول"
+   ],
+   [
+    "Barka",
+    "Barka",
+    "بركاء"
+   ],
+   [
+    "Al Musanaah",
+    "Al Musannah",
+    "المصنعة"
+   ]
+  ],
+  "08": [
+   [
+    "Sur",
+    "Sur",
+    "صور"
+   ],
+   [
+    "Al Kamil wa al Wafi",
+    "Al Kamil and Al Wafi",
+    "الكامل و الوافي"
+   ],
+   [
+    "Jaalan bani bu Hasan",
+    "Jalan Bani Bu Hassan",
+    "جعلان بني بو حسن"
+   ],
+   [
+    "Jaalan bani bu Ali",
+    "Jalan Bani Bu Ali",
+    "جعلان بني بو علي"
+   ],
+   [
+    "Masirah",
+    "Masirah",
+    "المصيرة"
+   ]
+  ],
+  "09": [
+   [
+    "Ibra",
+    "Ibra",
+    "إبراء"
+   ],
+   [
+    "Al Mudaybi",
+    "Al Mudhaybi",
+    "المضيبي"
+   ],
+   [
+    "Bidiyah",
+    "Bidiyah",
+    "بدية"
+   ],
+   [
+    "Al qabil",
+    "Al Qabil",
+    "القابل"
+   ],
+   [
+    "Wadi bani Khalid",
+    "Wadi Bani Khalid",
+    "وادي بني خالد"
+   ],
+   [
+    "Dima wa at Taiyin",
+    "Dima wa At Taiyin",
+    "دماء والطائيين"
+   ],
+   [
+    "Sinaw",
+    "Sinaw",
+    "سناو"
+   ]
+  ],
+  "10": [
+   [
+    "Ibri",
+    "Ibri",
+    "عبري"
+   ],
+   [
+    "Yanqul",
+    "Yanqul",
+    "ينقل"
+   ],
+   [
+    "Dank",
+    "Dhank",
+    "ضنك"
+   ]
+  ],
+  "11": [
+   [
+    "Hayma",
+    "Haima",
+    "هيماء"
+   ],
+   [
+    "Muhut",
+    "Mahut",
+    "محوت"
+   ],
+   [
+    "Ad Duqm",
+    "Duqm",
+    "الدقم"
+   ],
+   [
+    "Al Jazir",
+    "Al Jazer",
+    "الجازر"
+   ]
+  ]
+ },
+ "seat_names": {
+  "Muscat": "مسقط",
+  "Shalim wa juzor al Hallniyat": "حاسك",
+  "AL Jabal Alakhdar": "السيق",
+  "Masirah": "حلف"
+ }
+}
