@@ -421,6 +421,28 @@
   "Muscat": "مسقط",
   "Shalim wa juzor al Hallniyat": "حاسك",
   "AL Jabal Alakhdar": "السيق",
-  "Masirah": "حلف"
+  "Masirah": "حلف",
+  "Wadi Al maawil": "آفي",
+  "Bidiyah": "المنترب",
+  "Dima wa at Taiyin": "محلاح",
+  "Muhut": "حج",
+  "Al Jazir": "الكحل"
+ },
+ "seat_names_en": {
+  "Shalim wa juzor al Hallniyat": "Hasik",
+  "AL Jabal Alakhdar": "As Saiq",
+  "Masirah": "Hilf",
+  "Wadi Al maawil": "Afi",
+  "Bidiyah": "Al Mintarib",
+  "Dima wa at Taiyin": "Mahalih",
+  "Muhut": "Hijj",
+  "Al Jazir": "Al Kahil"
+ },
+ "seat_sources": {
+  "Wadi Al maawil": "Afi: the wilayat's coordinates on en.wikipedia.org/wiki/Wadi_Al_Maawil (23.446 N, 57.809 E) fall on Afi; Oman Observer, 'Tourism meets tradition at Afi in Wilayat Wadi al Maawil'",
+  "Bidiyah": "Al Mintarib: the largest town of the wilayat (OpenStreetMap place=city) and the point of the wilayat on en.wikipedia.org/wiki/Bidiya (22.44 N, 58.80 E)",
+  "Dima wa at Taiyin": "Mahalih: 'the administrative and commercial centre in the village of Mahalih' (Oman Daily, omandaily.om/article/1151732)",
+  "Muhut": "Hijj: 'the center of the Wilayat of Mahout is located in the village of Hijj' (en.wikipedia.org/wiki/Mahout_(Oman))",
+  "Al Jazir": "Al Kahil: 'Al-Kohal, the state's center' (en.wikipedia.org/wiki/Al_Jazer)"
  }
 }

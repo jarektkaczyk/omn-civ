@@ -52,7 +52,7 @@ export function install(app) {
     if (!original.has(lens.id)) original.set(lens.id, lens.values);
     let vals;
     if (lens.time.interpolate) {
-      // Between two frames (population 2000, 2010, 2020): blend them linearly, the way the years are spaced.
+      // Between two frames (population 2015, 2020, 2025): blend them linearly, the way the years are spaced.
       let k = ys.findIndex((y) => y > yy) - 1;
       if (k < 0) k = ys.length - 2;
       const a = f.arrays[k], b = f.arrays[k + 1], u = (yy - ys[k]) / (ys[k + 1] - ys[k]);

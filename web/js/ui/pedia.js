@@ -33,6 +33,15 @@ export function initPedia(data) {
       { name: cap.name, parts, people: int(cap.population) }));
   };
 
+  // Which release dates the population figures, and why the wilayats do not add up to the national total.
+  const popDatesNote = () => {
+    const n = data.nation?.nation;
+    const base = n?.wilayat_base;
+    if (!n?.pop_date || !base?.pop_date || base.pop_date === n.pop_date) return "";
+    return `<p>${esc(t("Oman and its governorates show the newest monthly count, at the end of {when} ({people} registered residents, Monthly Statistical Bulletin). Wilayats and town banners show the newest yearly count, at the end of {year} (Statistical Yearbook 2026), because NCSI publishes wilayat figures once a year. The wilayats add up to {base} people, the Sultanate at the end of {year}.",
+      { when: String(n.pop_date), people: int(n.population), year: String(base.pop_date), base: int(base.population) }))}</p>`;
+  };
+
   const h2 = (ic, fb, text) => `<h2>${icon(ic, fb, { size: 24 })}<span>${esc(text)}</span></h2>`;
 
   // A translated text with HTML pieces: the text is escaped, then each {name} of `html` is replaced by its markup.
@@ -60,10 +69,11 @@ export function initPedia(data) {
       <p>${esc(t("Map data (c) OpenStreetMap contributors, under the Open Database Licence. Each lens names its own source and licence on the Sources page."))}</p>`,
     Governorates: () => `
       ${h2("terrain", "\ud83d\uddfa\ufe0f", t("Governorates"))}
-      <p>${esc(t("Click any land hex without a seat to open its governorate. A governorate's numbers are the totals of its wilayats, so rural areas count too ({vintage}).", { vintage: t(data.nation.vintage) }))}</p>
+      <p>${esc(t("Click any land hex without a seat to open its governorate. A governorate's numbers cover the whole governorate, so rural areas count too."))}</p>
       <p>${th(t("{ranks} (\"#3 of 11\") compare the 11 governorates; 1 is the largest."), { ranks: `<b>${esc(t("Ranks"))}</b>` })}</p>
       <h4>${esc(t("Registered residents"))}</h4>
-      <p>${esc(t("Oman publishes registered residents of every wilayat, split into Omanis and expatriates (National Centre for Statistics and Information). The yearbook counts registered people, so it can differ from the census of December 2020."))}</p>
+      <p>${esc(t("Oman publishes registered residents, split into Omanis and expatriates (National Centre for Statistics and Information). NCSI counts registered people, so its figures can differ from the census of December 2020."))}</p>
+      ${popDatesNote()}
       ${data.states ? "" : `<p class="muted">${esc(t("This data build has no governorate statistics."))}</p>`}`,
     Terrain: () => {
       const tb = data.w?.tables || resolveTables(data.world.tables);

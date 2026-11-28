@@ -40,11 +40,13 @@ export function statDefs(nation) {
   const n = nation?.nation || {};
   const defs = [
     { key: "population", name: t("Registered residents"), iconId: "pop", emoji: "\ud83d\udc65", color: "#e0a060", unit: "count", value: n.population ?? null,
-      description: t("Omanis and expatriates registered in Oman at the end of 2025.") },
+      description: n.pop_date ? t("Omanis and expatriates registered in Oman at the end of {when}.", { when: String(n.pop_date) })
+        : t("Omanis and expatriates registered in Oman.") },
   ];
   if (fin(n.unemployment)) {
     defs.push({ key: "unemployment", name: t("Unemployment"), iconId: "unemployment", emoji: "\ud83d\ude10", color: "#d9823b", unit: "rate", value: n.unemployment,
-      description: t("Share of the labour force looking for work, both sexes, 2025.") });
+      description: n.unemployment_date ? t("Share of the labour force looking for work, both sexes, {when}.", { when: String(n.unemployment_date) })
+        : t("Share of the labour force looking for work, both sexes.") });
   }
   return defs;
 }
@@ -70,10 +72,12 @@ export function buildReport(key, { nation, states, lenses } = {}) {
         { label: t("Omani"), value: n.omani, text: count3(n.omani) },
         { label: t("Expatriate"), value: n.expatriate, text: count3(n.expatriate) } ] }] };
     }
-    if (fin(n.growth)) rep.context.push(t("Change {from}-{to}: {change}", { from: n.growth_years?.[0], to: n.growth_years?.[1], change: signedPct(n.growth) }));
+    if (fin(n.growth)) rep.context.push(n.growth_to
+      ? t("Change from the end of {from} to {to}: {change}", { from: String(n.growth_years?.[0]), to: String(n.growth_to), change: signedPct(n.growth) })
+      : t("Change {from}-{to}: {change}", { from: n.growth_years?.[0], to: n.growth_years?.[1], change: signedPct(n.growth) }));
     const all = (field) => st.filter(({ s }) => fin(s[field]));
     rep.boards.modes = [
-      { id: "abs", label: t("Residents"), hint: t("Registered residents of each governorate."),
+      { id: "abs", label: t("Residents"), hint: n.pop_date ? t("Registered residents of each governorate at the end of {when}.", { when: String(n.pop_date) }) : t("Registered residents of each governorate."),
         states: rank(all("population").map((x) => row(x, x.s.population, count3(x.s.population), null))), metros: [] },
       { id: "share", label: t("Expatriate share"), hint: t("Share of expatriates among registered residents."),
         states: rank(all("expat_share").map((x) => row(x, x.s.expat_share, pct(x.s.expat_share, 0), null))), metros: [] },
@@ -82,7 +86,7 @@ export function buildReport(key, { nation, states, lenses } = {}) {
     ];
   } else if (key === "unemployment") {
     const all = st.filter(({ s }) => fin(s.unemployment));
-    rep.boards.modes = [{ id: "abs", label: t("Rate"), hint: t("Share of the labour force looking for work, by governorate."),
+    rep.boards.modes = [{ id: "abs", label: t("Rate"), hint: n.unemployment_date ? t("Share of the labour force looking for work, by governorate, {when}.", { when: String(n.unemployment_date) }) : t("Share of the labour force looking for work, by governorate."),
       states: rank(all.map((x) => row(x, x.s.unemployment, pct(x.s.unemployment, 1), null))), metros: [] }];
   }
   const lensId = LENS_FOR[key];

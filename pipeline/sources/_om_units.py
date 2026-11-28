@@ -17,6 +17,9 @@ GOVERNORATES = [tuple(g) for g in _DATA["governorates"]]
 # governorate code -> [(English name as in the yearbook, display name, OSM Arabic name without "wilaya")]
 WILAYATS = {k: [tuple(x) for x in v] for k, v in _DATA["wilayats"].items()}
 SEAT_NAMES = _DATA["seat_names"]
+# yearbook name -> English name of the seat town, for wilayats whose seat is not named like the wilayat (sources in
+# om_units.json "seat_sources")
+SEAT_NAMES_EN = _DATA.get("seat_names_en", {})
 
 
 def wilayat_codes() -> list[tuple[str, str, str, str, str]]:

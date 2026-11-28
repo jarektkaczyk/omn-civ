@@ -24,8 +24,10 @@ export function initSearch(opts) {
 
   const entries = [];
   for (const c of opts.cities || []) {
-    entries.push({ kind: "city", city: c, name: c.name, n: norm(c.name), full: norm(c.full), pop: c.population || 0,
-      sub: c.full || "", label: c.name });
+    // A seat town of another name (Hasik for Shalim and the Hallaniyat Islands) finds its wilayat's banner.
+    const seat = c.seat ? t("Seat at {town}", { town: c.seat }) : "";
+    entries.push({ kind: "city", city: c, name: c.name, n: norm(c.name), full: norm(`${c.full || ""} ${c.seat || ""}`), pop: c.population || 0,
+      sub: [c.full || "", seat].filter(Boolean).join(" \u00b7 "), label: c.name });
   }
   (opts.states || []).forEach((s, index) => {
     if (!s) return;

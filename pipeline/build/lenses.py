@@ -3,7 +3,8 @@
 Three kinds of lens:
 
 * wilayat lenses: every hex of a wilayat shows the wilayat's value (NCSI registered population);
-* governorate lenses: every hex of a governorate shows the governorate's value (NCSI yearbook tables);
+* governorate lenses: every hex of a governorate shows the governorate's value (NCSI yearbook tables; the unemployment
+  rate from the newest Monthly Statistical Bulletin);
 * grid lenses: the hex's own value from a global grid (WorldPop, GHSL, CHELSA, ESA WorldCover, ETOPO, OpenStreetMap),
   built in `lenses_grid.py` from the `_grids` interim.
 
@@ -16,7 +17,7 @@ from __future__ import annotations
 from ..core.store import load_interim, load_interim_payload, write_web
 from .lenses_grid import GRID_REQUIRES, grid_lenses
 
-REQUIRES = ["_world", "_units"] + GRID_REQUIRES
+REQUIRES = ["_world", "_units", "om_ncsi_bulletin"] + GRID_REQUIRES
 PRODUCES = ["lenses.json"]
 
 GROUPS = [
@@ -53,22 +54,23 @@ R = {  # ramps, dark to light
 # What the legend says (description, note) and what only the Almanac says (method). A note is at most the unit level or
 # a caveat the reader needs to read the colours; how the figure is made goes in `method`.
 TEXT = {
-    "registered_density": ("People registered in the wilayat, per km2.", "Per wilayat.",
+    "registered_density": ("People registered in the wilayat at the end of 2025, per km2.", "Per wilayat.",
                            "Omanis and expatriates registered at the end of 2025 (NCSI), divided by the km2 of the wilayat's hexes on the map."),
-    "expat_share": ("Share of registered residents who are not Omani.", "Per wilayat.",
+    "expat_share": ("Share of registered residents who are not Omani, end of 2025.", "Per wilayat.",
                     "Registered non-Omani residents divided by all registered residents in the wilayat, end of 2025 (NCSI)."),
     "pop_growth": ("Change in registered residents between the end of 2023 and the end of 2025.", "Per wilayat.",
                    "Registered residents at the end of 2025 divided by those at the end of 2023, minus 1 (NCSI)."),
-    "unemployment": ("Share of the labour force looking for work, both sexes, 2025.", "Per governorate.",
-                     "NCSI labour force survey, Statistical Yearbook 2026 table 4-25."),
-    "workers_per_resident": ("Workers of registered enterprises per 100 registered residents.", "Per governorate. Workers count where the enterprise is registered.",
+    "unemployment": ("Share of the labour force looking for work, both sexes, {month}.", "Per governorate.",
+                     "Job seekers rate by governorate, NCSI Monthly Statistical Bulletin ({title}, table 20). The same "
+                     "series as the yearbook's unemployment rate (Statistical Yearbook 2026 table 4-25, 2025)."),
+    "workers_per_resident": ("Workers of registered enterprises per 100 registered residents, 2025.", "Per governorate. Workers count where the enterprise is registered.",
                              "Workers of the enterprises registered in the governorate in 2025 per 100 registered residents (NCSI, Statistical Yearbook 2026 table 9-6)."),
-    "broadband": ("Fixed broadband subscriptions per 100 registered residents.", "Per governorate.",
+    "broadband": ("Fixed broadband subscriptions per 100 registered residents, end of 2025.", "Per governorate.",
                   "Fixed broadband subscriptions at the end of 2025 per 100 registered residents (NCSI, Statistical Yearbook 2026 table 12-5)."),
-    "pop_density": ("People per km2, in 2000, 2010 and 2020.", "",
-                    "WorldPop 1 km grid adjusted to United Nations totals, summed per hex and divided by the hex area. A model of 2020, not a count; it covers residents of all nationalities."),
-    "pop_change": ("Change in the number of people between 2000 and 2020.", "",
-                   "People in the hex in 2020 divided by people in 2000, minus 1 (WorldPop, UN-adjusted). Hexes with fewer than 20 people in 2000 have no ratio and are blank. Both years are modelled."),
+    "pop_density": ("People per km2, in 2015, 2020 and 2025.", "",
+                    "WorldPop Global2 R2025A 1 km grid, constrained to cells with buildings and adjusted to United Nations totals, summed per hex and divided by the hex area. A model of each year, not a count; it covers residents of all nationalities. Years between two grids are a straight blend."),
+    "pop_change": ("Change in the number of people between 2015 and 2025.", "",
+                   "People in the hex in 2025 divided by people in 2015, minus 1 (WorldPop Global2 R2025A, UN-adjusted). Hexes with fewer than 20 people in 2015 have no ratio and are blank. Both years are modelled."),
     "built_share": ("Share of the hex covered by buildings in 2020.", "",
                     "Built-up surface of 2020 divided by the area of the hex (GHSL GHS-BUILT-S R2023A, 30 arc-second grid)."),
     "built_growth": ("Built-up land added between 2000 and 2020, in hectares per hex.", "",
@@ -115,14 +117,17 @@ def finish(spec: dict, values: list) -> dict | None:
     lo, hi = percentile(have, 0.02), percentile(have, 0.98)
     if spec.get("domain") is None:
         spec.pop("domain", None)
+    floor = spec.pop("floor", None)
     if "domain" not in spec:
         if spec.get("scale") == "log":
             lo = max(lo, have[0], 1e-9) if have[0] > 0 else max(lo, 1e-3)
+            # A floor for grids with many empty hexes (WorldPop Global2 puts people only where there are buildings).
+            lo = max(lo, floor or 0)
         if hi <= lo:
             hi = lo + 1
         spec["domain"] = [round(lo, 4), round(hi, 4)]
     if spec["id"] in TEXT:
-        spec["description"], note, spec["method"] = TEXT[spec["id"]]
+        spec["description"], note, spec["method"] = (x.format(**FILL) for x in TEXT[spec["id"]])
         spec["note"] = note
         if not note:
             spec.pop("note", None)
@@ -134,9 +139,14 @@ def finish(spec: dict, values: list) -> dict | None:
     return spec
 
 
+FILL: dict = {"month": "", "title": ""}  # the bulletin month and title, set by build()
+
+
 def build() -> None:
     world = load_interim("_world")
     units = load_interim("_units")
+    bulletin = load_interim("om_ncsi_bulletin")
+    FILL.update(month=bulletin["month"], title=bulletin["title"])
     owner, county = world["owner"], world["county"]
     wil_codes = world["counties"]
     n = len(owner)
@@ -190,12 +200,12 @@ def build() -> None:
             return None if not row or row[idx] is None else fn(row[idx], g)
         return get
 
+    jobs = bulletin["job_seekers"]
     add({"id": "unemployment", "group": "work", "name": "Unemployment rate", "icon": "l-unemployment", "emoji": "\U0001f4c9",
          "unit": "share of the labour force", "format": "pct", "scale": "linear", "ramp": "rust", "higher_is": "bad",
-         "source": "om_ncsi_yearbook",
-         "description": "Share of people looking for work among those working or looking for work, both sexes, 2025 (NCSI "
-         "labour force survey).", "note": "Per governorate."},
-        governorate_values(gtab("unemployment", 0, lambda v, g: v / 100)))
+         "source": "om_ncsi_bulletin", "vintage": bulletin["month"],
+         "description": "Share of the labour force looking for work, both sexes, {month}.", "note": "Per governorate."},
+        governorate_values(lambda g: jobs[g["code"]]["total"] / 100))
     add({"id": "workers_per_resident", "group": "work", "name": "Workers in registered enterprises",
          "short_name": "Workers per 100 residents", "icon": "l-wage", "emoji": "\U0001f3ed", "unit": "workers per 100 registered residents",
          "format": "float", "scale": "linear", "ramp": "gold", "higher_is": "neutral", "source": "om_ncsi_yearbook",
@@ -217,6 +227,6 @@ def build() -> None:
     order = {g["id"]: k for k, g in enumerate(GROUPS)}
     specs.sort(key=lambda s: order.get(s["group"], 99))
     used = {s["group"] for s in specs}
-    vintage = "NCSI Statistical Yearbook 2026; global grids as dated in the Almanac"
+    vintage = "NCSI Statistical Yearbook 2026 and Monthly Statistical Bulletin; global grids as dated in the Almanac"
     write_web("lenses.json", {"vintage": vintage, "groups": [g for g in GROUPS if g["id"] in used], "lenses": specs})
     print(f"    {len(specs)} lenses")

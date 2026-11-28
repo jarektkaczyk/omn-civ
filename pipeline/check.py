@@ -242,6 +242,8 @@ def check_cities(r: Report, cities, ctx):
     cells = [c["cell"] for c in cities]
     dup = len(cells) - len(set(cells))
     (r.warn if dup else r.ok)(f"{dup} seats share a hex with another seat")
+    centre = [c["name"] for c in cities if c.get("placed") == "centre"]
+    (r.fail if centre else r.ok)(f"{len(centre)} banners at the centre of their wilayat instead of its seat" + (f": {', '.join(centre)}" if centre else ""))
     nonpos = [c["id"] for c in cities if not is_num(c["population"]) or c["population"] <= 0]
     (r.fail if nonpos else r.ok)(f"{len(nonpos)} seats without a positive population")
 
@@ -254,7 +256,10 @@ def check_population(r: Report, cities, states, nation, interim_dir: Path):
     gsum = sum(s["population"] for s in states)
     csum = sum(c["population"] for c in cities)
     (r.ok if gsum == total else r.fail)(f"governorates add up to {gsum:,}; the Sultanate total is {total:,}")
-    (r.ok if csum == total else r.fail)(f"banners add up to {csum:,}; the Sultanate total is {total:,}")
+    # Banners carry wilayat figures (yearbook, end of the last year); they add up to the Sultanate at that date.
+    base = nation["nation"].get("wilayat_base") or {}
+    btotal = base.get("population", total)
+    (r.ok if csum == btotal else r.fail)(f"banners add up to {csum:,}; the Sultanate at the wilayat date is {btotal:,}")
     # The capital is one banner for several wilayats: its population is their sum, and no wilayat is counted twice.
     caps = [c for c in cities if c.get("capital")]
     (r.ok if len(caps) == 1 else r.fail)(f"{len(caps)} capital banner(s)")
@@ -274,9 +279,15 @@ def check_population(r: Report, cities, states, nation, interim_dir: Path):
     if path.exists():
         yb = json.loads(path.read_text())["data"]["sultanate_2025"]
         ref = yb["omani"] + yb["expatriate"]
-        (r.ok if ref == total else r.fail)(f"nation population {total:,} against the NCSI table 2-7 total {ref:,}")
+        (r.ok if ref == btotal else r.fail)(f"Sultanate at the wilayat date {btotal:,} against the NCSI table 2-7 total {ref:,}")
     else:
         r.note("om_ncsi_yearbook interim missing: population not compared with the source table")
+    path = interim_dir / "om_ncsi_bulletin.json"
+    if path.exists():
+        bt = json.loads(path.read_text())["data"]["population"]["total"]["population"]
+        (r.ok if bt == total else r.fail)(f"nation population {total:,} against the NCSI bulletin total {bt:,}")
+    else:
+        r.note("om_ncsi_bulletin interim missing: the national total not compared with the source table")
 
 
 def check_lenses(r: Report, lf, ctx, sources):

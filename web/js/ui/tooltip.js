@@ -13,7 +13,10 @@ export function showCellTooltip(mx, my, w, i, lens, showResources = true) {
   const raw = w.raw;
   const lines = [];
   const city = w.cityByCell.get(i);
-  if (city) lines.push(`<b>${esc(city.name)}</b> <span class="muted">\u00b7 ${esc(t("{pop} people", { pop: popShort(city.population) }))}</span>`);
+  if (city) {
+    lines.push(`<b>${esc(city.name)}</b> <span class="muted">\u00b7 ${esc(t("{pop} people", { pop: popShort(city.population) }))}</span>`);
+    if (city.seat) lines.push(`<span class="muted">${esc(t("Seat at {town}", { town: city.seat }))}</span>`);
+  }
 
   const wt = w.water[i];
   if (wt) {
@@ -61,7 +64,8 @@ export function showHtmlTooltip(mx, my, content) {
 }
 
 export function showCityTooltip(mx, my, city) {
-  show(mx, my, `<b>${esc(city.full)}</b><br><span class="muted">${esc(t("Click to open the town"))}</span>`);
+  const seat = city.seat ? `<br><span class="muted">${esc(t("Seat at {town}", { town: city.seat }))}</span>` : "";
+  show(mx, my, `<b>${esc(city.full)}</b>${seat}<br><span class="muted">${esc(t("Click to open the town"))}</span>`);
 }
 
 function show(mx, my, html) {

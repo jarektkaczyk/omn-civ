@@ -1,6 +1,14 @@
 """states.json (the 11 governorates), nation.json (the Sultanate) and counties.json (the 63 wilayats).
 
 Slots keep the names of the engine contracts: `states` are governorates, `counties` are wilayats.
+
+Two NCSI releases, each the newest for its level:
+* governorates and the Sultanate: the Monthly Statistical Bulletin (`om_ncsi_bulletin`), registered population and job
+  seekers rate at the end of the last month;
+* wilayats: the Statistical Yearbook (`om_ncsi_yearbook`), registered population at the end of the last year. The
+  wilayats of a governorate add up to its yearbook total, which the bulletin repeats as "end of last year".
+Growth runs from the end of 2023 (yearbook) to the date of each figure. `pop_date` is "YYYY-MM" (end of that month)
+or "YYYY" (end of that year). `nation.wilayat_base` is the Sultanate at the wilayat date, for wilayat comparisons.
 """
 
 from __future__ import annotations
@@ -8,12 +16,40 @@ from __future__ import annotations
 from ..core.store import load_interim, write_web
 from ..sources._om_units import GOVERNORATES, wilayat_codes
 
-REQUIRES = ["_world", "_units", "om_ncsi_yearbook"]
+REQUIRES = ["_world", "_units", "om_ncsi_yearbook", "om_ncsi_bulletin"]
 PRODUCES = ["states.json", "nation.json", "counties.json"]
 
 SEATS = {"01": "Muscat", "02": "Salalah", "03": "Khasab", "04": "Al Buraymi", "05": "Nizwa", "06": "Sohar",
          "07": "Ar Rustaq", "08": "Sur", "09": "Ibra", "10": "Ibri", "11": "Haima"}
 PCT_KEYS = ["forest", "crop", "pasture", "grass", "shrub", "wetland", "developed"]
+WILAYAT_YEAR = "2025"  # the year-end of the yearbook's wilayat table (2-7)
+BASE_YEAR = "2023"  # growth is measured from the end of this year
+
+
+def latest_governorates(units: dict, bulletin: dict) -> dict:
+    """{code: figures} of the 11 governorates at the bulletin month. The bulletin's end-of-last-year column must equal
+    the yearbook's wilayat sums, or the two releases do not describe the same register."""
+    month = bulletin["month"]
+    out = {}
+    for code, *_ in GOVERNORATES:
+        g, b = units["governorates"][code], bulletin["population"][code]
+        if b["end_of_last_year"] != g["pop_series"][WILAYAT_YEAR]:
+            raise ValueError(f"governorate {code}: bulletin end of {WILAYAT_YEAR} {b['end_of_last_year']:,} differs from the "
+                             f"yearbook wilayat sum {g['pop_series'][WILAYAT_YEAR]:,}")
+        series = {**g["pop_series"], month: b["population"]}
+        js = bulletin["job_seekers"][code]
+        yb_rate = (g.get("t_unemployment") or [None])[0]
+        if yb_rate is not None and abs(js["last_year"] - yb_rate) > 0.05:
+            raise ValueError(f"governorate {code}: bulletin job seekers rate of {WILAYAT_YEAR} {js['last_year']} differs from the "
+                             f"yearbook unemployment rate {yb_rate}")
+        out[code] = {
+            "population": b["population"], "omani": b["omani"], "expatriate": b["expatriate"],
+            "expat_share": b["expatriate"] / b["population"], "pop_date": month, "pop_series": series,
+            "growth": b["population"] / series[BASE_YEAR] - 1, "growth_years": [int(BASE_YEAR), int(month[:4])], "growth_to": month,
+            "density": round(b["population"] / g["area_km2"], 1) if g.get("area_km2") else None,
+            "unemployment": round(js["total"] / 100, 4), "unemployment_date": month,
+        }
+    return out
 
 
 def build() -> None:
@@ -30,9 +66,11 @@ def build() -> None:
     pct = world["pct"]
     cover = world["cover"]
 
-    gov_rows = list(units["governorates"].values())
-    pop_rank = {g["code"]: r for r, g in enumerate(sorted(gov_rows, key=lambda g: -g["population"]), 1)}
-    growth_rank = {g["code"]: r for r, g in enumerate(sorted(gov_rows, key=lambda g: -g["growth"]), 1)}
+    bulletin = load_interim("om_ncsi_bulletin")
+    month = bulletin["month"]
+    latest = latest_governorates(units, bulletin)
+    pop_rank = {c: r for r, c in enumerate(sorted(latest, key=lambda c: -latest[c]["population"]), 1)}
+    growth_rank = {c: r for r, c in enumerate(sorted(latest, key=lambda c: -latest[c]["growth"]), 1)}
     states = []
     for k, (code, abbr, en, ar, osm) in enumerate(GOVERNORATES):
         g = units["governorates"][code]
@@ -42,37 +80,50 @@ def build() -> None:
         if have:
             land = {key: round(sum(pct[key][i] for i in have) / len(have) / 100, 3) for key in PCT_KEYS}
         ent = g.get("t_enterprises")
-        unemp = g.get("t_unemployment")
+        lt = latest[code]
         states.append({
             "fips": code, "abbr": abbr, "name": en, "name_ar": ar,
             "capitals": [{"gmina": seat_code[code], "name": wil_name[seat_code[code]], "role": "seat"}],
-            "population": g["population"], "omani": g["omani"], "expatriate": g["expatriate"],
-            "expat_share": round(g["expat_share"], 4),
-            "employed": ent[3] if ent else None,
+            "population": lt["population"], "omani": lt["omani"], "expatriate": lt["expatriate"],
+            "expat_share": round(lt["expat_share"], 4), "pop_date": lt["pop_date"],
+            "employed": ent[3] if ent else None, "employed_date": WILAYAT_YEAR if ent else None,
             "yields": {}, "jobs": {}, "wage": None,
-            "unemployment": unemp[0] / 100 if unemp else None, "gdp": None,
-            "growth": round(g["growth"], 4), "growth_years": g["growth_years"], "pop_series": g["pop_series"],
-            "area_km2": g["area_km2"], "density": g["density"],
+            "unemployment": lt["unemployment"], "unemployment_date": lt["unemployment_date"], "gdp": None,
+            "growth": round(lt["growth"], 4), "growth_years": lt["growth_years"], "growth_to": lt["growth_to"],
+            "pop_series": lt["pop_series"],
+            "area_km2": g["area_km2"], "density": lt["density"],
             "ranks": {"population": pop_rank[code], "growth": growth_rank[code]},
             "land": land, "energy": None, "cells": len(cells),
         })
     write_web("states.json", states)
 
     sul = units["sultanate"]
-    unemp_total = yb["governorate_tables"].get("unemployment", {}).get("total")
     ent_total = yb["governorate_tables"].get("enterprises", {}).get("total")
-    series = {y: sum(g["pop_series"][y] for g in gov_rows) for y in ("2023", "2024", "2025")}
+    bt = bulletin["population"]["total"]
+    if bt["end_of_last_year"] != sul["population"]:
+        raise ValueError(f"bulletin end of {WILAYAT_YEAR} {bt['end_of_last_year']:,} differs from yearbook table 2-7 {sul['population']:,}")
+    wil_series = {y: sum(g["pop_series"][y] for g in units["governorates"].values()) for y in ("2023", "2024", "2025")}
+    series = {**wil_series, month: bt["population"]}
     write_web("nation.json", {
-        "vintage": "NCSI registered population at 2025-12-31 (Statistical Yearbook 2026)",
-        "year": 2025, "population_date": "2025-12-31", "gdp_vintage": None,
-        "years": {"population": 2025, "workers": 2025, "unemployment": 2025},
+        "vintage": f"NCSI registered population at the end of {month} ({bulletin['title']}); wilayats at the end of "
+        f"{WILAYAT_YEAR} (Statistical Yearbook 2026)",
+        "year": int(month[:4]), "population_date": month, "gdp_vintage": None,
+        "years": {"population": month, "wilayats": int(WILAYAT_YEAR), "workers": int(WILAYAT_YEAR), "unemployment": month},
         "nation": {
-            "population": sul["population"], "omani": sul["omani"], "expatriate": sul["expatriate"],
-            "expat_share": round(sul["expatriate"] / sul["population"], 4),
-            "employed": ent_total[3] if ent_total else None, "yields": {}, "jobs": {}, "wage": None,
-            "unemployment": unemp_total[0] / 100 if unemp_total else None, "gdp": None,
-            "growth": round(series["2025"] / series["2023"] - 1, 4), "growth_years": [2023, 2025],
+            "population": bt["population"], "omani": bt["omani"], "expatriate": bt["expatriate"],
+            "expat_share": round(bt["expatriate"] / bt["population"], 4), "pop_date": month,
+            "employed": ent_total[3] if ent_total else None, "employed_date": WILAYAT_YEAR if ent_total else None,
+            "yields": {}, "jobs": {}, "wage": None,
+            "unemployment": round(bulletin["job_seekers"]["total"]["total"] / 100, 4), "unemployment_date": month, "gdp": None,
+            "growth": round(bt["population"] / series[BASE_YEAR] - 1, 4), "growth_years": [int(BASE_YEAR), int(month[:4])], "growth_to": month,
             "pop_series": series, "area_km2": sul["area_km2"],
+            # The Sultanate at the date of the wilayat figures: banners and wilayat lenses compare with this.
+            "wilayat_base": {
+                "population": sul["population"], "omani": sul["omani"], "expatriate": sul["expatriate"],
+                "expat_share": round(sul["expatriate"] / sul["population"], 4), "pop_date": WILAYAT_YEAR,
+                "growth": round(wil_series[WILAYAT_YEAR] / wil_series[BASE_YEAR] - 1, 4),
+                "growth_years": [int(BASE_YEAR), int(WILAYAT_YEAR)],
+            },
         },
         "yields": [], "industries": {},
     })

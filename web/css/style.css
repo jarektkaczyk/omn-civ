@@ -264,6 +264,7 @@ button.chip:hover { background: rgba(201,164,92,.2); }
 .cp-pop b { font-size: 16px; }
 .cp-pop .growth { white-space: nowrap; }
 .cp-pop .growth .since { color: var(--ink-dim); font-size: 12px; }
+.cp-pop .when { color: var(--ink-dim); font-size: 12px; }
 .cp-close { position: absolute; top: 10px; right: 10px; }
 .cp-section { padding: 10px 16px 4px; }
 .cp-section h3 {

@@ -12,7 +12,7 @@ from ..core.pdftext import PdfDoc, label_rows, lines_of
 from ..core.source import Source, SourceInfo
 from ._om_units import GOVERNORATES, wilayat_codes
 
-URL = "https://api.ncsi.gov.om/uploads/pdfs/statistical_yearbook_2026___issue_54_1786270917.pdf"
+URL = "https://api.ncsi.gov.om/uploads/pdfs/statistical_year_book_2026___issue_54_1792484794.pdf"  # the upload listed on 2026-11-28
 FILE = "statistical_yearbook_2026_issue_54.pdf"
 NUM = re.compile(r"^-?\d[\d,]*(\.\d+)?$")
 

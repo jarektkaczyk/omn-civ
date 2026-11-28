@@ -42,21 +42,29 @@ zero: a source that covers the land and reports 0 gives 0.
 code; "muscat" for the capital), `name`, `name_ar`, `full`, `states` (`[abbr]`), `governorate`, `wilayat` (null for the
 capital), `kind` ("capital" or "seat"), `capital`, `x`, `y`, `cell`, `lon`, `lat`, `scope` ("wilayat": the population
 is the whole wilayat's; "city": the sum of the wilayats in `wilayats`), `population`, `omani`, `expatriate`,
-`expat_share`, `growth` (2023 to 2025), `pop_series`, `ranks`, `footprint`, `peers`. Fields the engine expects but Oman
+`expat_share`, `seat` (the seat town when it is not named like the wilayat, else null), `placed` ("seat": on the
+OSM place of the seat; "centre": the middle of the wilayat, a check failure), `pop_date` ("2025": the end of the yearbook year), `growth` (2023 to 2025), `pop_series`, `ranks`,
+`footprint`, `peers`. Fields the engine expects but Oman
 has no data for (`yields`, `jobs`, `wage`, `gdp`) are empty or null.
 
 The capital only: `wilayats` (codes of Muscat, Muttrah, Bawshar, As Seeb and Al Amerat), `parts` (their names, for the
 Almanac) and `spill` (`[[cell, people]]`: the other hexes of those wilayats whose GHSL 2020 built-up surface is 5% of
-the hex or more, connected to the banner hex; people is WorldPop 2020). render/art/city.js `metroSpill` draws the spill
+the hex or more, connected to the banner hex; people is from the newest WorldPop grid, 2025). render/art/city.js `metroSpill` draws the spill
 hexes as city tiles; sites (the airport, the Grand Mosque) stay on their own spill hex. The five wilayats keep their
 rows in world.json `counties` and counties.json.
 
 ## states.json, nation.json, counties.json
 
 `states.json`: the 11 governorates, same order as world.json `states`, with `capitals` (the seat wilayat), `population`,
-`omani`, `expatriate`, `expat_share`, `unemployment` (0..1), `employed` (workers of registered enterprises), `growth`,
-`pop_series`, `area_km2` (official), `density`, `ranks`, `land` (cover shares), `cells`. `nation.json`: the Sultanate
-(`nation`), `yields: []`, `industries: {}`. `counties.json`: column-oriented table of the 63 wilayats
+`omani`, `expatriate`, `expat_share`, `pop_date`, `unemployment` (0..1), `unemployment_date`, `employed` (workers of
+registered enterprises), `employed_date`, `growth`, `growth_years`, `growth_to` (the bulletin month the growth ends at), `pop_series`, `area_km2` (official), `density`,
+`ranks`, `land` (cover shares), `cells`. `nation.json`: the Sultanate (`nation`), `yields: []`, `industries: {}`.
+
+Dates: `pop_date` and the other `*_date` keys are "YYYY-MM" (the end of that month) or "YYYY" (the end of that year).
+Governorates and the Sultanate come from the newest NCSI Monthly Statistical Bulletin (`om_ncsi_bulletin`, for example
+"2026-10"); wilayats and banners from the Statistical Yearbook ("2025"). `pop_series` holds the yearbook year-ends and
+the bulletin month. `nation.wilayat_base` is the Sultanate at the wilayat date (`population`, `omani`, `expatriate`,
+`expat_share`, `pop_date`, `growth`, `growth_years`): the banners add up to it, and wilayat panels compare with it. `counties.json`: column-oriented table of the 63 wilayats
 (`geoid`, `name`, `type`, `governorate`, `state`, `population`, `area_km2`, `expat_share`, `growth`, `density`, `cell`).
 
 ## lenses.json
@@ -152,7 +160,7 @@ app.motion.layers() -> [{id, name, data, axis, on, loaded, t}];  app.motion.stat
   layer's icon, its name and one hint line. Esc closes it and returns the focus to the button.
 * **Hover.** A static layer `motion-hit` (z 86, draws nothing) asks the active motion layers' `hit()`, newest first.
 * **Layers now.** Lens layers have no toggle: they are on while their lens is shown (`ext/yearlapse`): `years-lights`
-  (year, 2014 to 2024; lens `lights`) and `years-pop_density` (year, 2000 to 2020; lens `pop_density`, years between
+  (year, 2014 to 2024; lens `lights`) and `years-pop_density` (year, 2015 to 2025; lens `pop_density`, years between
   two grids blended). Each swaps its lens's `values` for the frame of the year on the clock (`years.json`) and
   recolours the static map only when the year changes. The scrubber, play button and speed buttons are the shared
   clock bar. A pick of the lens seeks the clock to its first year.

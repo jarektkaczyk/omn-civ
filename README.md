@@ -12,7 +12,7 @@ A visualizer (not a game) that draws the **real** Oman, the Civ way. Hex terrain
 - **Wilayats.** 63 wilayat seats in 11 governorates, with registered residents, Omanis and expatriates (NCSI Statistical Yearbook 2026).
 - **Lenses.** 22 lenses in six groups: people (residents per km2, expatriate share, density, change), work (unemployment, workers in registered enterprises, broadband), land (built-up land, night lights, woodland, farmland, elevation), climate (temperature, rainfall, khareef rain), infrastructure (main road density, oil and gas wells) and nature (protected land).
 - **Layers.** Roads, railways, ports and airports, and heritage, plus 26 resource items such as power plants, oil fields, the Duqm refinery and Oman LNG. The 21 heritage sites follow published rules (UNESCO properties, forts, nature reserves).
-- **Animations.** Night lights from 2014 to 2024 and population density for 2000, 2010 and 2020.
+- **Animations.** Night lights from 2014 to 2024 and population density for 2015, 2020 and 2025.
 
 ## Quick start
 

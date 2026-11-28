@@ -43,8 +43,19 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
   return `<div class="stat-row"><span class="sl">${icon(ic, fallback, { size: 14 })}${esc(label)}</span><span><b>${fmt(v)}</b>${cmp}</span></div>`;
 }
 
-// People rows: registered Omani and expatriate residents (NCSI, end of 2025). Unemployment and workers exist per governorate only.
-export function amenities(o, n) {
+// The Sultanate figures of the same date as `o`: governorates and the nation are at the bulletin month, wilayat banners
+// at the yearbook's year-end (nation.wilayat_base), so a banner is never compared with a later national figure.
+export function nationAt(o, n) {
+  const base = n?.wilayat_base;
+  return base && o?.pop_date != null && o.pop_date !== n.pop_date && base.pop_date === o.pop_date ? base : n;
+}
+
+// When a count was taken: "end of October 2026" ("2026-10") or "end of 2025" ("2025").
+export const whenText = (date) => (date ? t("end of {when}", { when: String(date) }) : "");
+
+// People rows: registered Omani and expatriate residents (NCSI). Unemployment and workers exist per governorate only.
+export function amenities(o, nation) {
+  const n = nationAt(o, nation);
   return `
     ${statRow("l-people", "\ud83d\udc65", t("Omani residents"), o.omani, null, (x) => (x == null ? "\u2013" : int(x)), null)}
     ${statRow("l-foreign-born", "\ud83c\udf0d", t("Expatriate residents"), o.expatriate, null, (x) => (x == null ? "\u2013" : int(x)), null)}
@@ -86,11 +97,14 @@ export const gdpRow = (o) =>
 
 // " \u00b7 \u25b2 3.4% since 2015" from growth / growth_years (towns and voivodeships), compared with Oman in the tooltip.
 // Empty when growth is missing (null means "not measured", never zero).
-export function growthSpan(o, n = null) {
+export function growthSpan(o, nation = null) {
   if (!Number.isFinite(o?.growth)) return "";
+  const n = nation ? nationAt(o, nation) : null;
   const yrs = Array.isArray(o.growth_years) && o.growth_years.length === 2 ? o.growth_years : null;
   const p = (g) => `${g >= 0 ? "+" : "\u2212"}${num(Math.abs(g * 100), 1)}%`;
-  const period = yrs ? `${yrs[0]}\u2013${yrs[1]}` : t("the last few years");
+  // growth_to: the month a growth ends when it does not end at a year-end ("2026-10": end of 2023 to October 2026).
+  const period = yrs && o.growth_to ? t("{from} to {to}", { from: String(yrs[0]), to: String(o.growth_to) })
+    : yrs ? `${yrs[0]}\u2013${yrs[1]}` : t("the last few years");
   const tip = Number.isFinite(n?.growth)
     ? t("Population change {period}: {change} (Oman {national})", { period, change: p(o.growth), national: p(n.growth) })
     : t("Population change {period}: {change}", { period, change: p(o.growth) });
@@ -103,7 +117,10 @@ export function growthSpan(o, n = null) {
 const boldCount = (text, v) => esc(text).replace("{n}", `<b>${int(v)}</b>`);
 export const popLine = (o, extra = "") =>
   `<div class="cp-pop">${icon("pop", "\ud83d\udc65", { size: 16 })} ${boldCount(t.plural(o.population, { one: "{n} person", other: "{n} people" }, { n: "{n}" }), o.population)}${
-    o.employed != null ? ` \u00b7 ${esc(t.plural(o.employed, { one: "{n} worker", other: "{n} workers" }))}` : ""}${extra}</div>`;
+    o.pop_date ? ` <span class="when">${esc(whenText(o.pop_date))}</span>` : ""}${
+    o.employed != null ? ` \u00b7 ${esc(o.employed_date && o.employed_date !== o.pop_date
+      ? t.plural(o.employed, { one: "{n} worker in {year}", other: "{n} workers in {year}" }, { year: String(o.employed_date) })
+      : t.plural(o.employed, { one: "{n} worker", other: "{n} workers" }))}` : ""}${extra}</div>`;
 
 /**
  * Fill and show the panel.

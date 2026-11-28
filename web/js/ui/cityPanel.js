@@ -29,7 +29,7 @@ export function openCityPanel(city, ctx) {
     title: city.name,
     kindLabel: city.kind === "capital" ? t("Capital") : t("Wilayat seat"),
     titleHtml: `${isCapital(city) ? `<span class="cap" title="${esc(t("Capital of Oman"))}">\u2605</span> ` : ""}${esc(city.name)}`,
-    sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
+    sub: `${esc(city.full || "")}${city.seat ? `<div>${esc(t("Seat at {town}", { town: city.seat }))}</div>` : ""}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growth),
     sections: [
       nation.yields?.length && { title: t("Yields"), html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },

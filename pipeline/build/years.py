@@ -1,4 +1,4 @@
-"""years.json: the frames of the lenses that play year by year (night lights 2014-2024, population 2000-2020).
+"""years.json: the frames of the lenses that play year by year (night lights 2014-2024, population 2015, 2020 and 2025).
 
 Frames are integer arrays over the Omani land hexes (`cells`), scaled by `scale`. The browser swaps a lens's values for
 the frame of the year on the motion clock (web/js/ext/yearlapse).
@@ -39,11 +39,11 @@ def build() -> None:
         "Population density", "people / km2")
     write_web("years.json", {
         "version": 1,
-        "vintage": {"lights": "VIIRS Annual VNL V2, 2014-2024", "population": "WorldPop UN-adjusted, 2000, 2010 and 2020"},
+        "vintage": {"lights": "VIIRS Annual VNL V2, 2014-2024", "population": "WorldPop Global2 R2025A UN-adjusted, 2015, 2020 and 2025"},
         "sources": ["om_geo_viirs", "om_geo_worldpop"],
         "rules": ["Night lights: the mean radiance of each year over every hex, from the Annual VNL V2 grids. Hexes with no "
                   "light read 0 in every year.",
-                  "Population: WorldPop 1 km grids of 2000, 2010 and 2020 summed per hex; years between two grids are a straight "
+                  "Population: WorldPop Global2 1 km grids of 2015, 2020 and 2025 summed per hex; years between two grids are a straight "
                   "blend of the two, not data."],
         "cells": cells,
         "series": series,

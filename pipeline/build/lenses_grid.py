@@ -25,6 +25,8 @@ def grid_lenses(world, units):
     km2 = g["hex_km2"]
     pct = world["pct"]
     out = []
+    pop_years = sorted(int(k.split("_")[1]) for k in g if k.startswith("pop_"))
+    POP_FIRST, POP_LAST = pop_years[0], pop_years[-1]  # noqa: N806 (constants of this build)
 
     def per(arr, fn):
         return [fn(arr[i]) if owner[i] >= 0 and arr[i] is not None else None for i in range(n)]
@@ -32,25 +34,25 @@ def grid_lenses(world, units):
     out.append(({
         "id": "pop_density", "group": "people", "name": "Population density", "short_name": "Density",
         "icon": "l-density", "emoji": "\U0001f465", "unit": "people / km2", "format": "float", "scale": "log", "ramp": "plum",
-        "higher_is": "neutral", "source": "om_geo_worldpop",
-        "description": "People per km2 of the hex in 2020, from the WorldPop 1 km grid adjusted to United Nations totals. "
-        "Hexes with fewer than 0.1 people per km2 are blank.",
-        "note": "A model of 2020, not a count.",
+        "higher_is": "neutral", "source": "om_geo_worldpop", "floor": 0.1,
+        "description": f"People per km2 of the hex in {POP_LAST}, from the WorldPop 1 km grid adjusted to United Nations totals. "
+        "The lowest colour is 0.1 people per km2 or fewer.",
+        "note": f"A model of {POP_LAST}, not a count.",
         "time": {"file": "years", "key": "pop", "years": sorted(int(k.split("_")[1]) for k in g if k.startswith("pop_")),
-                 "shown": 2020, "interpolate": True, "speed": 2}},
-        per(g["pop_2020"], lambda v: v / km2)))
+                 "shown": POP_LAST, "interpolate": True, "speed": 2}},
+        per(g[f"pop_{POP_LAST}"], lambda v: v / km2)))
 
     pc = [None] * n
     for i in range(n):
-        a, b = g["pop_2000"][i], g["pop_2020"][i]
+        a, b = g[f"pop_{POP_FIRST}"][i], g[f"pop_{POP_LAST}"][i]
         if owner[i] >= 0 and a is not None and b is not None and a >= 20:
             pc[i] = b / a - 1
     out.append(({
-        "id": "pop_change", "group": "people", "name": "Population change 2000 to 2020", "short_name": "Change 2000-2020",
+        "id": "pop_change", "group": "people", "name": f"Population change {POP_FIRST} to {POP_LAST}", "short_name": f"Change {POP_FIRST}-{POP_LAST}",
         "icon": "l-people", "emoji": "\U0001f4c8", "unit": "population change", "format": "pct", "scale": "linear", "ramp": "teal",
         "higher_is": "neutral", "source": "om_geo_worldpop",
-        "description": "People in the hex in 2020 divided by people in 2000, minus 1 (WorldPop, UN-adjusted). Hexes with "
-        "fewer than 20 people in 2000 are blank.", "note": "Both years are modelled."}, pc))
+        "description": f"People in the hex in {POP_LAST} divided by people in {POP_FIRST}, minus 1 (WorldPop, UN-adjusted). Hexes with "
+        f"fewer than 20 people in {POP_FIRST} are blank.", "note": "Both years are modelled."}, pc))
 
     out.append(({
         "id": "built_share", "group": "land", "name": "Built-up share 2020", "icon": "l-developed", "emoji": "\U0001f3d9\ufe0f",
