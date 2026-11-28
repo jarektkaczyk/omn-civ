@@ -9,7 +9,8 @@ const norm = (s) => String(s || "").replace(/[\u0141\u0142]/g, "l").normalize("N
 const MAX = 8;
 
 /**
- * opts: {cities, states (list of {name, abbr, population?}), onPick({kind:'city'|'state', city?, index?})}
+ * opts: {cities, states (list of {name, abbr, population?}), wilayats (list of {index, name, governorate}: wilayats
+ * without a banner of their own, such as the five that make up Muscat), onPick({kind:'city'|'state'|'wilayat', city?, index?})}
  */
 export function initSearch(opts) {
   const input = document.getElementById("search-input");
@@ -31,6 +32,12 @@ export function initSearch(opts) {
     entries.push({ kind: "state", index, name: s.name, n: norm(s.name), full: norm(s.abbr), abbr: (s.abbr || "").toLowerCase(),
       pop: s.population || 0, sub: t("Governorate"), label: s.name });
   });
+
+  for (const d of opts.wilayats || []) {
+    if (!d) continue;
+    entries.push({ kind: "wilayat", index: d.index, name: d.name, n: norm(d.name), full: norm(d.governorate), pop: 0,
+      sub: t("Wilayat in {name} Governorate", { name: d.governorate }), label: d.name });
+  }
 
   let results = [];
   let sel = -1;
@@ -76,7 +83,7 @@ export function initSearch(opts) {
     }
     box.innerHTML = results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
-        <span class="sr-ic">${e.kind === "state" ? icon("terrain", "\ud83d\uddfa\ufe0f", { size: 16 }) : icon("pop", "\ud83c\udfd9\ufe0f", { size: 16 })}</span>
+        <span class="sr-ic">${e.kind !== "city" ? icon("terrain", "\ud83d\uddfa\ufe0f", { size: 16 }) : icon("pop", "\ud83c\udfd9\ufe0f", { size: 16 })}</span>
         <span class="sr-main"><b>${esc(e.label)}</b><span class="sr-sub">${esc(e.sub)}</span></span>
         <span class="sr-pop">${e.pop ? popShort(e.pop) : ""}</span></div>`)
       .join("");
@@ -93,8 +100,8 @@ export function initSearch(opts) {
     close();
     input.value = "";
     input.blur();
-    opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: "state", index: e.index });
-    track("search_used", { result: e.kind === "city" ? "town" : "voivodeship" });
+    opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: e.kind, index: e.index });
+    track("search_used", { result: e.kind === "city" ? "town" : e.kind === "wilayat" ? "wilayat" : "voivodeship" });
   }
 
   function close() {

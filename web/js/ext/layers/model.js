@@ -151,11 +151,15 @@ const angDist = (a, b) => {
 };
 
 // Hexes a site should not stand on: city tiles, big metros' spill tiles, and the two hexes above a sizeable city where
-// its banner plate sits (banners are drawn over the map every frame, so a site there would be hidden).
+// its banner plate sits (banners are drawn over the map every frame, so a site there would be hidden). The built-up
+// hexes a city lists itself (cities.json `spill`, Muscat) stay open: a city of many hexes holds its own airport and
+// mosque, so they keep their true hex and stand beside the buildings like on a city tile.
 const BANNER_POP = 2.5e5;
 function blockedCells(w) {
   const out = new Set(w.cityByCell.keys());
-  try { for (const c of metroSpill(w).keys()) out.add(c); } catch { /* no spill art: city tiles only */ }
+  try {
+    for (const [c, sp] of metroSpill(w)) if (!Array.isArray(sp.of?.spill)) out.add(c);
+  } catch { /* no spill art: city tiles only */ }
   for (const [cell, city] of w.cityByCell) {
     if (!(city.population >= BANNER_POP)) continue;
     for (const d of [4, 5]) {
@@ -209,6 +213,8 @@ function place(m) {
   const all = [...m.wonders, ...m.installations, ...m.ports, ...m.airports].sort((a, b) => a.prio - b.prio);
   const res = m.w.resources?.byCell;
   const blocked = blockedCells(m.w);
+  let spill = new Map();
+  try { spill = metroSpill(m.w); } catch { /* no spill art */ }
   const load = new Map(); // drawCell -> sites so far
   for (const it of all) {
     it.drawCell = chooseCell(m, it, blocked, load);
@@ -220,7 +226,7 @@ function place(m) {
     const cell = it.drawCell;
     // sites sharing a hex are drawn smaller so each keeps its own slot
     const n = load.get(cell);
-    const isCity = m.w.cityByCell.has(cell);
+    const isCity = m.w.cityByCell.has(cell) || spill.has(cell);
     it.k = Math.min(isCity ? 0.72 : 1, n >= 3 ? 0.6 : n === 2 ? 0.74 : 1);
     let t = taken.get(cell);
     if (!t) taken.set(cell, (t = new Set()));

@@ -24,6 +24,15 @@ export function initPedia(data) {
   };
   let restoreFocus = null;
 
+  // How the capital's population is formed: cities.json `parts`, the wilayats that make up one city (Muscat).
+  const capitalNote = () => {
+    const cap = data.w ? [...data.w.cityByCell.values()].find((c) => c.scope === "city" && Array.isArray(c.parts) && c.parts.length > 1) : null;
+    if (!cap) return "";
+    const parts = t("{a} and {b}", { a: cap.parts.slice(0, -1).join(", "), b: cap.parts[cap.parts.length - 1] });
+    return esc(t("{name} is drawn as one city: the wilayats of {parts} make one built-up area along the coast. Its banner shows their registered residents added together ({people}).",
+      { name: cap.name, parts, people: int(cap.population) }));
+  };
+
   const h2 = (ic, fb, text) => `<h2>${icon(ic, fb, { size: 24 })}<span>${esc(text)}</span></h2>`;
 
   // A translated text with HTML pieces: the text is escaped, then each {name} of `html` is replaced by its markup.
@@ -37,6 +46,7 @@ export function initPedia(data) {
       <h4>${esc(t("How it is built"))}</h4>
       <p>${esc(t("The country is projected (Albers equal-area) and cut into {cols} by {rows} hexes, each {size} km corner to corner. Each hex belongs to the governorate and wilayat under its centre. Terrain comes from the elevation and land-cover samples inside each hex.", { cols: data.world.grid.cols, rows: data.world.grid.rows, size: num(data.world.grid.radius * 2, 0) }))}</p>
       <p>${th(t("{towns} are the seats of the wilayats. A banner shows the registered population of its whole wilayat, because Oman publishes no population for towns."), { towns: `<b>${esc(t("Wilayat seats"))}</b>` })}
+      ${capitalNote()}
       ${esc(t("Musandam lies beyond the United Arab Emirates and is drawn in its true place at the north tip of the map."))}</p>
       <h4>${esc(t("How to read it"))}</h4>
       <p><b>${esc(t("Positions are schematic."))}</b> ${esc(t("A hex is a few kilometres wide, so a town, a power station or a port sits on the hex that holds it, not at its exact address. Wadis, coasts and borders follow the hexes."))}</p>

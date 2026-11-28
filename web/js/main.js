@@ -590,7 +590,10 @@ async function main() {
   }
 
   let lastSelSig = "";
+  let wilayatHighlight = null; // the outline of a wilayat picked in search (showWilayat)
   function afterSelect() {
+    if (wilayatHighlight && state.highlight === wilayatHighlight) state.highlight = null;
+    wilayatHighlight = null;
     hideTooltip();
     describeCanvas();
     requestDraw();
@@ -639,7 +642,9 @@ async function main() {
       const lens = p.lens ? lensById.get(p.lens) || null : null;
       if (lens !== state.lens || state.band) setLens(lens);
       if (lens) dock.remember(lens.id);
-      const city = p.city ? cities.find((c) => c.id === p.city) : null;
+      // Links made before Muscat became one city name one of its wilayats (0101 to 0105): open the capital.
+      const cityId = /^010[1-5]$/.test(p.city || "") && !cityById.has(p.city) ? "muscat" : p.city;
+      const city = cityId ? cities.find((c) => c.id === cityId) : null;
       const sIdx = p.state ? stateFromHash(p.state) : -1;
       stateHashRef = sIdx >= 0 ? { idx: sIdx, raw: p.state } : null;
       if (city) {
@@ -683,11 +688,31 @@ async function main() {
   const search = initSearch({
     cities,
     states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, population: states?.[i]?.population })),
+    // Wilayats without a banner of their own (the five that make up Muscat) are found by name too.
+    wilayats: (w.raw.counties || []).map((d, index) => ({ index, name: d.name, geoid: d.geoid,
+      governorate: w.raw.states.find((s) => s.fips === d.powiat)?.name || "" }))
+      .filter((d) => !cities.some((c) => c.wilayat === d.geoid)),
     onPick(r) {
       if (r.kind === "city") selectCity(r.city, { fly: true });
+      else if (r.kind === "wilayat") showWilayat(r.index);
       else selectState(r.index, { fly: true });
     },
   });
+
+  // A wilayat picked in search: outline its hexes and fly to them (wilayats have no panel of their own). The next
+  // selection or Esc clears the outline (afterSelect).
+  function showWilayat(k) {
+    const cells = new Set();
+    const cty = w.raw.county;
+    for (let i = 0; i < w.grid.size; i++) if (cty[i] === k) cells.add(i);
+    if (!cells.size) return;
+    clearSelection();
+    state.highlight = wilayatHighlight = { cells };
+    announce(t("{name} selected.", { name: w.raw.counties[k]?.name || "" }));
+    const b = highlightBounds(w, state.highlight);
+    if (b) fitBounds(b.x0, b.y0, b.x1, b.y1, { maxScale: cam.maxScale });
+    requestDraw();
+  }
 
   const toastEl = document.getElementById("toast");
   let toastTimer = 0;
@@ -789,7 +814,7 @@ async function main() {
     renderMap: renderShareMap,
     lens: state.lens,
     formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
-    selection: state.selectedCity ? { kind: "city", name: state.selectedCity.name }
+    selection: state.selectedCity ? { kind: state.selectedCity.kind === "capital" ? "capital" : "city", name: state.selectedCity.name }
       : state.selectedState != null ? { kind: "state", name: stateName(state.selectedState) } : null,
   });
   // Fold Polish letters first: NFD does not decompose \u0142, so "\u0141\u00f3d\u017a" would lose its first letter.
@@ -1109,7 +1134,7 @@ async function main() {
     if (pedia.isOpen) return pedia.close();
     if (modes.escape()) return; // the active mode (e.g. the City view) goes before the panels
     if (events.emit("escape", {})) return;
-    if (state.selectedCity || state.selectedState != null) return clearSelection();
+    if (state.selectedCity || state.selectedState != null || wilayatHighlight) return clearSelection();
   }
 
   window.addEventListener("keydown", (e) => {

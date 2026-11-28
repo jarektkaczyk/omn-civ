@@ -38,11 +38,18 @@ zero: a source that covers the land and reports 0 gives 0.
 
 ## cities.json
 
-One banner per wilayat seat (63), sorted by population. Keys: `id` (wilayat code), `name`, `name_ar`, `full`, `states`
-(`[abbr]`), `governorate`, `wilayat`, `kind` ("capital" or "seat"), `capital`, `x`, `y`, `cell`, `lon`, `lat`, `scope`
-("wilayat": the population is the whole wilayat's), `population`, `omani`, `expatriate`, `expat_share`, `growth`
-(2023 to 2025), `pop_series`, `ranks`, `footprint`, `peers`. Fields the engine expects but Oman has no data for
-(`yields`, `jobs`, `wage`, `gdp`) are empty or null.
+59 banners, sorted by population: the capital, Muscat, and one per other wilayat seat (58). Keys: `id` (wilayat
+code; "muscat" for the capital), `name`, `name_ar`, `full`, `states` (`[abbr]`), `governorate`, `wilayat` (null for the
+capital), `kind` ("capital" or "seat"), `capital`, `x`, `y`, `cell`, `lon`, `lat`, `scope` ("wilayat": the population
+is the whole wilayat's; "city": the sum of the wilayats in `wilayats`), `population`, `omani`, `expatriate`,
+`expat_share`, `growth` (2023 to 2025), `pop_series`, `ranks`, `footprint`, `peers`. Fields the engine expects but Oman
+has no data for (`yields`, `jobs`, `wage`, `gdp`) are empty or null.
+
+The capital only: `wilayats` (codes of Muscat, Muttrah, Bawshar, As Seeb and Al Amerat), `parts` (their names, for the
+Almanac) and `spill` (`[[cell, people]]`: the other hexes of those wilayats whose GHSL 2020 built-up surface is 5% of
+the hex or more, connected to the banner hex; people is WorldPop 2020). render/art/city.js `metroSpill` draws the spill
+hexes as city tiles; sites (the airport, the Grand Mosque) stay on their own spill hex. The five wilayats keep their
+rows in world.json `counties` and counties.json.
 
 ## states.json, nation.json, counties.json
 

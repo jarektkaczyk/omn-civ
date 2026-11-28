@@ -7,7 +7,8 @@
 //   cityTileVisible(city, Rpx) -> bool     is the city drawn at all at this zoom (small towns vanish zoomed out)
 //   cityIsDot(city, Rpx) -> bool           drawn as a dot (true) or as a full tile (false)
 //   cityClass(population) -> {id, ...}     size class: village, town, city, metropolis, megalopolis
-//   metroSpill(w) -> Map(cell -> pseudo-city)  urban neighbours of 1.5M+ metros drawn as smaller city tiles (map.js);
+//   metroSpill(w) -> Map(cell -> pseudo-city)  a city's `spill` hexes, else urban neighbours of 600K+ metros, drawn as
+//                                         smaller city tiles (map.js);
 //                                         terrain.js leaves them bare like real city cells
 //   drawCityTile(ctx, city, x, y, R, {Rpx, s, lod, selected, stateColor, seed})
 //     ctx        2D context in WORLD transform (km; s css px per km applied)
@@ -54,13 +55,22 @@ export const cityIsDot = (city, Rpx) =>
 // --- metro spill ----------------------------------------------------------------------------------------------
 const SPILL_MIN_POP = 6e5;
 const spills = new WeakMap(); // world -> Map(cell -> pseudo-city)
-/** Neighbour hexes of big cities drawn as smaller city tiles: 1 for 600K+, 2 for 1.5M+, the most developed urban ones. */
+/** Neighbour hexes of big cities drawn as smaller city tiles: the city's own `spill` list when it has one, else 1 for
+ *  600K+ and 2 for 1.5M+, the most developed urban ones. */
 export function metroSpill(w) {
   let out = spills.get(w);
   if (out) return out;
   out = new Map();
   const { grid } = w, dev = w.pct?.developed;
   for (const [cell, city] of w.cityByCell) {
+    if (Array.isArray(city.spill)) {
+      // cities.json `spill`: the city's other built-up hexes ([cell, people]) from GHSL and WorldPop (Muscat).
+      for (const [j, pop] of city.spill) {
+        if (!(j >= 0 && j < grid.size) || w.water[j] || w.cityByCell.has(j) || out.has(j)) continue;
+        out.set(j, { id: `spill-${j}`, name: city.name, capital: false, of: city, population: pop });
+      }
+      continue;
+    }
     if (!(city.population >= SPILL_MIN_POP)) continue;
     const cand = [];
     for (let d = 0; d < 6; d++) {

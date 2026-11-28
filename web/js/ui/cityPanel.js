@@ -33,7 +33,7 @@ export function openCityPanel(city, ctx) {
     headExtra: popLine(city, growth),
     sections: [
       nation.yields?.length && { title: t("Yields"), html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
-      { title: t("Residents of the wilayat"), html: amenities(city, n) + gdpRow(city) },
+      { title: city.scope === "city" ? t("Residents of the city") : t("Residents of the wilayat"), html: amenities(city, n) + gdpRow(city) },
       Object.keys(city.jobs || {}).length && { title: t("Workers by sector"), html: industries(city, nation) },
     ],
     foot: "",

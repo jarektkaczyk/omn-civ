@@ -238,7 +238,7 @@ def check_cities(r: Report, cities, ctx):
     if bad:
         r.fail(f"{len(bad)} cities lack required keys ({_sample(bad)})")
     off = [c["id"] for c in cities if not (0 <= c["cell"] < n) or owner[c["cell"]] < 0]
-    (r.fail if off else r.ok)(f"{len(cities)} wilayat seats; {len(off)} off Omani land")
+    (r.fail if off else r.ok)(f"{len(cities)} banners; {len(off)} off Omani land")
     cells = [c["cell"] for c in cities]
     dup = len(cells) - len(set(cells))
     (r.warn if dup else r.ok)(f"{dup} seats share a hex with another seat")
@@ -254,7 +254,22 @@ def check_population(r: Report, cities, states, nation, interim_dir: Path):
     gsum = sum(s["population"] for s in states)
     csum = sum(c["population"] for c in cities)
     (r.ok if gsum == total else r.fail)(f"governorates add up to {gsum:,}; the Sultanate total is {total:,}")
-    (r.ok if csum == total else r.fail)(f"wilayat seats add up to {csum:,}; the Sultanate total is {total:,}")
+    (r.ok if csum == total else r.fail)(f"banners add up to {csum:,}; the Sultanate total is {total:,}")
+    # The capital is one banner for several wilayats: its population is their sum, and no wilayat is counted twice.
+    caps = [c for c in cities if c.get("capital")]
+    (r.ok if len(caps) == 1 else r.fail)(f"{len(caps)} capital banner(s)")
+    units_path = interim_dir / "_units.json"
+    if caps and caps[0].get("wilayats") and units_path.exists():
+        wil = json.loads(units_path.read_text())["data"]["wilayats"]
+        cap = caps[0]
+        parts = sum(wil[code]["population"] for code in cap["wilayats"])
+        (r.ok if parts == cap["population"] else r.fail)(
+            f"{cap['name']}: {cap['population']:,} people against {parts:,} in its {len(cap['wilayats'])} wilayats")
+        own = [c["id"] for c in cities if c.get("wilayat") in cap["wilayats"]]
+        (r.fail if own else r.ok)(f"{len(own)} banners of wilayats inside {cap['name']}")
+        spill = {s[0] for s in cap.get("spill") or []}
+        clash = [c["id"] for c in cities if c["cell"] in spill]
+        (r.fail if clash else r.ok)(f"{cap['name']}: {len(spill)} built-up hexes, {len(clash)} under another banner")
     path = interim_dir / "om_ncsi_yearbook.json"
     if path.exists():
         yb = json.loads(path.read_text())["data"]["sultanate_2025"]

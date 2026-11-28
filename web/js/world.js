@@ -110,7 +110,7 @@ export function prepareWorld(world, cities, extras = {}) {
   return prepared;
 }
 
-export const isCapital = (city) => (city.capital != null ? !!city.capital : city.id === "0101");
+export const isCapital = (city) => (city.capital != null ? !!city.capital : city.id === "muscat");
 
 // --- tile colours ---------------------------------------------------------------------------------------------
 
