@@ -152,6 +152,29 @@ app.motion.layers() -> [{id, name, data, axis, on, loaded, t}];  app.motion.stat
 * **Almanac.** The "Moving layers" page lists every registered layer by `name`, with the `rules`, `sources`,
   `vintage` and `attribution` of its `data` file (loaded on demand), so a new motion layer needs no Almanac code.
 
+## energy.json
+
+Written by `pipeline/build/energy.py`; read by `web/js/ext/energy/`. The lenses `energy_capacity` and `energy_solar_wind` are added to `lenses.json` (one value per hex, governorate level).
+
+```text
+version     1
+iso3        "OMN"
+techs       ["solar","wind","hydro","coal","gas","oil","nuclear","biomass","other"]
+years       [first, last]
+srcs        plant sources used, in priority order (index for plants.rows[].src)
+sources     source ids for the Almanac
+vintage     {ember, plants}
+coverage    "monthly" | "yearly" | "none"   (Ember)
+plants      {columns: [x, y, tech, mw, start, end, operating, src, name, cell, tz], rows: [[...], ...]}
+            x, y map km; tech index into techs; mw null when unknown; start, end years or null; operating 1/0;
+            cell the land hex; tz 1 when a unit of the plant comes from a TransitionZero detection (CC BY-NC 4.0)
+national    {years, capacity_gw: {tech: [...]}, share_pct: {tech: [...]}, gen_twh: {tech|total: [...]}} or null
+recent      {from, to, twh: {tech}, total_twh, share_pct: {tech}}   newest 12 months (Ember monthly) or null
+units       {governorate code: {mw, solar_wind_mw, by_tech: {tech: mw}}}   operating plants with a known MW
+```
+
+Missing values are `null`. A governorate without a plant has 0 MW in the lenses.
+
 ## sources.json
 
 The Almanac's bibliography: every source with publisher, licence, description, vintage and the raw files it used, with

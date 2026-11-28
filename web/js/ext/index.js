@@ -4,9 +4,10 @@
 // as an error and does not stop the others. Modules are fetched in parallel and installed in list order.
 // layers/: static map layers (roads, rail, ports, airports, heritage sites) and their toggles.
 // yearlapse/: lenses that play their years on the motion clock (night lights 2014-2024, population 2000-2020).
+// energy/: power plants by year (motion layer and card), operating plants as markers (docs/DATA_CONTRACTS.md).
 // motion/: the shared clock for animated layers (app.motion) and the Animations panel in the lens dock; it installs
 // first so the others can register on it.
-const MODULES = ["./credit/index.js", "./motion/index.js", "./layers/index.js", "./yearlapse/index.js"];
+const MODULES = ["./credit/index.js", "./motion/index.js", "./layers/index.js", "./yearlapse/index.js", "./energy/index.js"];
 
 export async function installExtensions(app, list = MODULES) {
   const loads = list.map((spec) => import(spec).then((m) => ({ m }), (err) => ({ err })));
